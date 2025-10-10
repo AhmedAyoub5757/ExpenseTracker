@@ -1,102 +1,78 @@
-import { useState } from "react";
 import { useExpenses } from "../context/ExpenseContext";
-import DateRangePicker from "./DateRangePicker";
 
 const FilterPanel = () => {
   const {
-    filterCategory,
-    setFilterCategory,
-    filterMonth,
-    setFilterMonth,
-    searchTerm,
-    setSearchTerm,
-    clearFilters,
-    clearAllData,
-    setCustomDateRange,
+    categoryFilter,
+    setCategoryFilter,
+    searchQuery,
+    setSearchQuery,
+    dateRange,
+    setDateRange,
   } = useExpenses();
 
-  const [range, setRange] = useState({ start: "", end: "" });
-
-  const categories = [
-    "Food",
-    "Transport",
-    "Shopping",
-    "Bills",
-    "Entertainment",
-    "Health",
-    "Education",
-    "Other",
-  ];
-
-  const handleRangeChange = (start, end) => {
-    setRange({ start, end });
-    setCustomDateRange({ start, end });
+  const handleClear = () => {
+    setCategoryFilter("");
+    setSearchQuery("");
+    setDateRange({ start: "", end: "" });
   };
 
   return (
-    <div className="bg-white shadow-md rounded-2xl p-6">
-      <h2 className="text-2xl font-semibold mb-4 text-blue-600">
-        Filters & Actions
-      </h2>
+    <div className="bg-white p-5 rounded-2xl shadow-md mb-6">
+      <h2 className="text-lg font-semibold text-gray-700 mb-4">Filters</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Search */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-1">Search</label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <input
+          type="text"
+          placeholder="Search..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+        />
+
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+        >
+          <option value="">All Categories</option>
+          <option>Food</option>
+          <option>Travel</option>
+          <option>Shopping</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+
+        <div className="flex gap-2 items-center">
+          <label className="text-sm text-gray-600">From</label>
           <input
-            type="text"
-            placeholder="Search by title or notes"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            type="date"
+            value={dateRange.start}
+            onChange={(e) =>
+              setDateRange((prev) => ({ ...prev, start: e.target.value }))
+            }
+            className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none w-full"
           />
         </div>
 
-        {/* Category Filter */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-1">Category</label>
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none"
-          >
-            <option value="">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Month Filter */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-1">Month</label>
+        <div className="flex gap-2 items-center">
+          <label className="text-sm text-gray-600">To</label>
           <input
-            type="month"
-            value={filterMonth}
-            onChange={(e) => setFilterMonth(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+            type="date"
+            value={dateRange.end}
+            onChange={(e) =>
+              setDateRange((prev) => ({ ...prev, end: e.target.value }))
+            }
+            className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none w-full"
           />
         </div>
-
-        {/* Custom Date Range */}
-        <DateRangePicker onChange={handleRangeChange} range={range} />
       </div>
 
-      {/* Buttons */}
-      <div className="flex flex-wrap gap-3 justify-end mt-5">
+      <div className="flex justify-end mt-4">
         <button
-          onClick={clearFilters}
-          className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg transition-all"
+          onClick={handleClear}
+          className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition"
         >
           Clear Filters
-        </button>
-        <button
-          onClick={clearAllData}
-          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-all"
-        >
-          Clear All Data
         </button>
       </div>
     </div>

@@ -1,22 +1,52 @@
-import { useExpenses } from "../context/ExpenseContext";
-import ExpensePieChart from "../components/Charts/ExpensePieChart";
-import ExpenseBarChart from "../components/Charts/ExpenseBarChart";
-// import ExpenseLineChart from "../components/Charts/ExpenseLineChart";
+import ChartsDashboard from "../components/ChartsDashboard";
+import DayList from "../components/DayList";
+import SummaryCards from "../components/SummaryCards";
+import ExportPanel from "../components/ExportPanel";
+import Tabs from "../components/Tabs";
+import ReportsPanel from "../components/ReportsPanel";
 
 const Dashboard = () => {
-  const { expenses } = useExpenses();
+  const tabs = [
+    {
+      id: "overview",
+      label: "Overview",
+      content: (
+        <>
+          <SummaryCards />
+          <ChartsDashboard />
+        </>
+      ),
+    },
+    {
+      id: "reports",
+      label: "Reports",
+      content: <ReportsPanel />,
+    },
+    {
+      id: "daily",
+      label: "Daily Logs",
+      content: (
+        <div className="space-y-6">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">
+            Day-wise Expense Management
+          </h2>
+          <DayList />
+        </div>
+      ),
+    },
+    {
+      id: "export",
+      label: "Export Data",
+      content: <ExportPanel />,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-blue-700 mb-8 text-center">
-        Expense Insights
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold mb-6 text-gray-900 tracking-tight">
+        Expense Tracker Dashboard
       </h1>
-
-      <div className="flex flex-wrap justify-center gap-6">
-        <ExpensePieChart data={expenses} />
-        <ExpenseBarChart data={expenses} />
-        <ExpenseLineChart data={expenses} />
-      </div>
+      <Tabs tabs={tabs} />
     </div>
   );
 };
