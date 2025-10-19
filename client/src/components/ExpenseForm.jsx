@@ -3,7 +3,7 @@ import { useExpenses } from "../context/ExpenseContext";
 import { v4 as uuidv4 } from "uuid";
 
 const ExpenseForm = () => {
-  const { addDay, addExpenseToDay } = useExpenses();
+  const { addDay } = useExpenses();
 
   const [dayTitle, setDayTitle] = useState("");
   const [date, setDate] = useState("");
@@ -28,32 +28,19 @@ const ExpenseForm = () => {
     setSubExpenses((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!date || !dayTitle) {
       alert("Please enter both Day Title and Date");
       return;
     }
 
-    // Create new day
-    const newDayId = uuidv4();
-    addDay(dayTitle, date, newDayId); // modify addDay to optionally accept an ID
+    const validExpenses = subExpenses.filter(
+      (s) => s.title && s.amount && s.category
+    );
 
-    // Add all valid sub-expenses under this day
-    subExpenses.forEach((sub) => {
-      if (sub.title && sub.amount && sub.category) {
-        addExpenseToDay(newDayId, {
-          title: sub.title,
-          category: sub.category,
-          amount: parseFloat(sub.amount),
-          notes: sub.notes,
-          date,
-        });
-      }
-    });
+    await addDay(dayTitle, date, null, validExpenses);
 
-    // Reset form
     setDayTitle("");
     setDate("");
     setSubExpenses([{ id: uuidv4(), title: "", category: "", amount: "", notes: "" }]);
@@ -66,24 +53,22 @@ const ExpenseForm = () => {
       </h3>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Day Info */}
         <div className="grid sm:grid-cols-2 gap-4">
           <input
             type="text"
-            placeholder="Day Title (e.g., Day 1, Trip to Karachi)"
+            placeholder="Day Title"
             value={dayTitle}
             onChange={(e) => setDayTitle(e.target.value)}
-            className="border rounded-lg p-2 w-full focus:ring-2 focus:ring-primary outline-none"
+            className="border rounded-lg p-2 w-full"
           />
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="border rounded-lg p-2 w-full focus:ring-2 focus:ring-primary outline-none"
+            className="border rounded-lg p-2 w-full"
           />
         </div>
 
-        {/* Sub-expenses List */}
         {subExpenses.map((sub) => (
           <div
             key={sub.id}
@@ -112,7 +97,7 @@ const ExpenseForm = () => {
             />
             <input
               type="text"
-              placeholder="Notes (optional)"
+              placeholder="Notes"
               value={sub.notes}
               onChange={(e) => handleSubChange(sub.id, "notes", e.target.value)}
               className="border rounded-lg p-2 w-full"
@@ -131,13 +116,13 @@ const ExpenseForm = () => {
           <button
             type="button"
             onClick={handleAddSubExpense}
-            className="text-primary font-medium hover:underline"
+            className="text-blue-600 font-medium hover:underline"
           >
             + Add Another Expense
           </button>
           <button
             type="submit"
-            className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
           >
             Add All Expenses
           </button>
